@@ -322,8 +322,14 @@ function buildHybridTulipBouquet() {
                     }
 
                     const lp = evalTulipPetalLocal(u, v, widthScale, heightScale, cupDepth, isInner);
-                    // Offset cleanly outside the velvet surface so sparkles shine vividly over the petals
-                    lp.z += kind === 4 ? 0.045 + rng() * 0.06 : 0.028 + rng() * 0.014;
+                    // Distribute sparkles cleanly on BOTH outer convex face (+Z) and inner cup face (-Z)
+                    if (kind === 4) {
+                        lp.z += (k % 2 === 0 ? 1 : -1) * (0.045 + rng() * 0.055);
+                    } else if (kind === 1) {
+                        lp.z += (k % 3 === 0 ? -0.022 : 0.026) + (rng() - 0.5) * 0.012;
+                    } else {
+                        lp.z += k % 3 === 0 ? -(0.022 + rng() * 0.012) : 0.026 + rng() * 0.014;
+                    }
                     lp.applyQuaternion(budQuat).multiplyScalar(scale).applyQuaternion(totalQuat).add(headPos);
 
                     pushParticle({
@@ -1231,6 +1237,8 @@ function init() {
     });
 
     const velvetBouquetMesh = new THREE.Mesh(meshGeo, velvetMeshMat);
+    velvetBouquetMesh.renderOrder = 1;
+    velvetBouquetMesh.frustumCulled = false;
     bouquetGroup.add(velvetBouquetMesh);
 
     /* ----------------------------------------------------------------------
@@ -1349,6 +1357,8 @@ function init() {
     });
 
     const sparklingShellPoints = new THREE.Points(particleGeo, particleShellMat);
+    sparklingShellPoints.renderOrder = 2;
+    sparklingShellPoints.frustumCulled = false;
     bouquetGroup.add(sparklingShellPoints);
 
     /* ----------------------------------------------------------------------
@@ -1407,7 +1417,9 @@ function init() {
         depthWrite: false,
         blending: THREE.AdditiveBlending,
     });
-    scene.add(new THREE.Points(cosmicGeo, cosmicMat));
+    const cosmicPoints = new THREE.Points(cosmicGeo, cosmicMat);
+    cosmicPoints.renderOrder = 0;
+    scene.add(cosmicPoints);
 
     const shootingStars = new ShootingStarField(scene);
     const audio = new RomanticPianoAudio();
