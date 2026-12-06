@@ -897,110 +897,75 @@ class ShootingStarField {
 }
 
 /* ==========================================================================
-   Romantic Web Audio Piano-Style Arpeggio Engine (0 external dependencies)
+   Piano Background Music Controller (Bong Bong To Tinh — Piano MP3)
    ========================================================================== */
-class RomanticPianoAudio {
-    constructor() {
-        this.ctx = null;
-        this.master = null;
+class BouquetMusicPlayer {
+    constructor(audioEl) {
+        this.el = audioEl;
         this.playing = false;
-        this.timer = null;
-        this.step = 0;
-        this.notes = [
-            277.18, 349.23, 415.30, 523.25, 622.25, 523.25, 415.30, 349.23,
-            261.63, 329.63, 415.30, 493.88, 622.25, 493.88, 415.30, 329.63,
-            233.08, 277.18, 349.23, 415.30, 554.37, 415.30, 349.23, 277.18,
-            185.00, 277.18, 349.23, 466.16, 554.37, 466.16, 349.23, 277.18,
-        ];
-    }
-
-    ensure() {
-        if (!this.ctx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return false;
-            this.ctx = new Ctx();
-            this.master = this.ctx.createGain();
-            this.master.gain.value = 0.0001;
-            this.master.connect(this.ctx.destination);
+        this.fadeRaf = null;
+        this.targetVolume = 0.85;
+        if (this.el) {
+            this.el.volume = 0;
         }
-        if (this.ctx.state === "suspended") this.ctx.resume();
-        return true;
     }
 
-    playTone(freq, dur = 2.8, vol = 0.056) {
-        if (!this.ctx || !this.master) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const over = this.ctx.createOscillator();
-        const filter = this.ctx.createBiquadFilter();
-        const gain = this.ctx.createGain();
-        const oGain = this.ctx.createGain();
-
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-        over.type = "triangle";
-        over.frequency.setValueAtTime(freq * 2, now);
-        oGain.gain.setValueAtTime(0.14, now);
-
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1750, now);
-        filter.frequency.exponentialRampToValueAtTime(480, now + dur);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-        osc.connect(filter);
-        over.connect(oGain);
-        oGain.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.master);
-
-        osc.start(now);
-        over.start(now);
-        osc.stop(now + dur + 0.05);
-        over.stop(now + dur + 0.05);
+    cancelFade() {
+        if (this.fadeRaf !== null) {
+            cancelAnimationFrame(this.fadeRaf);
+            this.fadeRaf = null;
+        }
     }
 
-    toggle() {
+    fadeTo(target, durationMs, onDone) {
+        if (!this.el) return;
+        this.cancelFade();
+        const startVol = this.el.volume;
+        const startTime = performance.now();
+
+        const step = (now) => {
+            const p = Math.min(1, (now - startTime) / durationMs);
+            this.el.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * p));
+            if (p < 1) {
+                this.fadeRaf = requestAnimationFrame(step);
+            } else {
+                this.fadeRaf = null;
+                if (onDone) onDone();
+            }
+        };
+        this.fadeRaf = requestAnimationFrame(step);
+    }
+
+    async start() {
+        if (!this.el) return false;
+        try {
+            this.cancelFade();
+            await this.el.play();
+            this.playing = true;
+            this.fadeTo(this.targetVolume, 600);
+            return true;
+        } catch {
+            this.playing = false;
+            return false;
+        }
+    }
+
+    pause() {
+        if (!this.el) return;
+        this.playing = false;
+        this.fadeTo(0, 350, () => {
+            if (!this.playing && this.el) {
+                this.el.pause();
+            }
+        });
+    }
+
+    async toggle() {
         if (this.playing) {
             this.pause();
             return false;
         }
-        this.start();
-        return true;
-    }
-
-    start() {
-        if (!this.ensure()) return;
-        this.playing = true;
-        const now = this.ctx.currentTime;
-        this.master.gain.cancelScheduledValues(now);
-        this.master.gain.setValueAtTime(Math.max(this.master.gain.value, 0.0001), now);
-        this.master.gain.linearRampToValueAtTime(0.9, now + 0.7);
-
-        const tick = () => {
-            if (!this.playing) return;
-            const f = this.notes[this.step % this.notes.length];
-            this.playTone(f, 2.9, 0.056);
-            if (this.step % 8 === 0) this.playTone(f * 0.5, 4.2, 0.05);
-            this.step += 1;
-            this.timer = window.setTimeout(tick, 590);
-        };
-        tick();
-    }
-
-    pause() {
-        this.playing = false;
-        if (this.timer !== null) {
-            clearTimeout(this.timer);
-            this.timer = null;
-        }
-        if (this.ctx && this.master) {
-            const now = this.ctx.currentTime;
-            this.master.gain.cancelScheduledValues(now);
-            this.master.gain.linearRampToValueAtTime(0.0001, now + 0.4);
-        }
+        return this.start();
     }
 }
 
@@ -1422,7 +1387,7 @@ function init() {
     scene.add(cosmicPoints);
 
     const shootingStars = new ShootingStarField(scene);
-    const audio = new RomanticPianoAudio();
+    const audio = new BouquetMusicPlayer(document.getElementById("bg-music"));
 
     /* ----------------------------------------------------------------------
        Interactive 360° Drag Orbit, Scroll Zoom, Double-Tap Zoom & Controls
@@ -1508,12 +1473,12 @@ function init() {
         announce(fullBloomMode ? "Tulips opened into wide bloom." : "Tulips returned to classic goblet bloom.");
     });
 
-    btnMusic.addEventListener("click", () => {
-        const playing = audio.toggle();
+    btnMusic.addEventListener("click", async () => {
+        const playing = await audio.toggle();
         btnMusic.classList.toggle("is-active", playing);
         btnMusic.setAttribute("aria-pressed", String(playing));
-        btnMusic.setAttribute("aria-label", playing ? "Mute ambient piano music" : "Play ambient piano music");
-        announce(playing ? "Ambient piano music playing." : "Ambient piano music muted.");
+        btnMusic.setAttribute("aria-label", playing ? "Mute piano music" : "Play piano music");
+        announce(playing ? "Piano music playing." : "Piano music muted.");
     });
 
     function handleResize() {
