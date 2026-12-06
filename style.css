@@ -1,0 +1,270 @@
+:root {
+    --bg-void: #07040b;
+    --title-fg: #fff4fa;
+    --title-glow-1: rgba(255, 86, 166, 0.72);
+    --title-glow-2: rgba(232, 34, 122, 0.36);
+    --eyebrow-fg: rgba(255, 206, 232, 0.8);
+    --hint-fg: rgba(226, 198, 218, 0.48);
+
+    --hud-bg: rgba(22, 11, 28, 0.56);
+    --hud-bg-hover: rgba(235, 58, 138, 0.24);
+    --hud-border: rgba(255, 196, 226, 0.24);
+    --hud-border-hover: rgba(255, 152, 206, 0.65);
+    --hud-fg: rgba(255, 238, 248, 0.9);
+    --focus-ring: #ff94c8;
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-void);
+    color: var(--title-fg);
+    font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ===========================
+   Cosmic Plum Nebula Stage
+   =========================== */
+.stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: var(--bg-void);
+    overflow: hidden;
+}
+
+.nebula-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background:
+        radial-gradient(
+            ellipse 54% 48% at 50% 42%,
+            rgba(186, 36, 110, 0.22) 0%,
+            rgba(92, 22, 74, 0.14) 38%,
+            rgba(18, 8, 28, 0.05) 68%,
+            rgba(7, 4, 11, 0) 100%
+        ),
+        radial-gradient(
+            ellipse 80% 70% at 50% 50%,
+            rgba(46, 12, 42, 0.32) 0%,
+            rgba(7, 4, 11, 0.96) 100%
+        );
+}
+
+#bouquet-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 2;
+    cursor: grab;
+    touch-action: none;
+}
+
+#bouquet-canvas:active {
+    cursor: grabbing;
+}
+
+/* ===========================
+   Stage-4 Bottom Editorial Lockup
+   =========================== */
+.bottom-caption {
+    position: fixed;
+    left: 50%;
+    bottom: max(1.35rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(92vw, 560px);
+    text-align: center;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    animation: captionRise 1.8s cubic-bezier(0.22, 1, 0.36, 1) 2.0s forwards;
+}
+
+.eyebrow-text {
+    font-family: "Cinzel", serif;
+    font-size: clamp(0.68rem, 1.05vw, 0.82rem);
+    font-weight: 500;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: var(--eyebrow-fg);
+    text-shadow: 0 0 14px rgba(255, 112, 182, 0.45);
+}
+
+.hero-script {
+    font-family: "Corinthia", "Dancing Script", cursive;
+    font-size: clamp(3.6rem, 6.8vw, 5.2rem);
+    font-weight: 700;
+    line-height: 1.02;
+    color: var(--title-fg);
+    text-shadow:
+        0 0 18px var(--title-glow-1),
+        0 0 42px var(--title-glow-2);
+}
+
+.interaction-hint {
+    margin-top: 0.45rem;
+    font-size: clamp(0.56rem, 0.85vw, 0.66rem);
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--hint-fg);
+}
+
+@keyframes captionRise {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 14px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+/* ===========================
+   Top-Right Minimal Stage-4 HUD
+   =========================== */
+.hud-controls {
+    position: fixed;
+    top: max(1.1rem, env(safe-area-inset-top));
+    right: max(1.2rem, env(safe-area-inset-right));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.hud-icon-btn,
+.hud-pill-btn {
+    min-height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--hud-border);
+    background: var(--hud-bg);
+    color: var(--hud-fg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition:
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease,
+        transform 0.16s ease;
+}
+
+.hud-icon-btn {
+    width: 40px;
+    height: 40px;
+}
+
+.hud-pill-btn {
+    padding: 0 1rem;
+    gap: 0.45rem;
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+}
+
+.hud-icon-btn:hover,
+.hud-pill-btn:hover,
+.hud-icon-btn.is-active {
+    background: var(--hud-bg-hover);
+    border-color: var(--hud-border-hover);
+    box-shadow: 0 0 18px rgba(255, 76, 162, 0.34);
+}
+
+.hud-icon-btn:active,
+.hud-pill-btn:active {
+    transform: scale(0.95);
+}
+
+.hud-icon-btn:focus-visible,
+.hud-pill-btn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+#btn-music .icon-play {
+    display: none;
+}
+#btn-music .icon-pause {
+    display: block;
+}
+#btn-music.is-active .icon-play {
+    display: block;
+}
+#btn-music.is-active .icon-pause {
+    display: none;
+}
+
+.fallback-box {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    background: var(--bg-void);
+    color: var(--title-fg);
+    z-index: 50;
+}
+
+.fallback-box[hidden] {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .hud-controls {
+        top: max(0.85rem, env(safe-area-inset-top));
+        right: max(0.85rem, env(safe-area-inset-right));
+        gap: 0.45rem;
+    }
+
+    .hud-pill-btn {
+        padding: 0 0.85rem;
+        font-size: 0.65rem;
+    }
+
+    .interaction-hint {
+        letter-spacing: 0.14em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bottom-caption {
+        animation: none;
+        opacity: 1;
+    }
+}

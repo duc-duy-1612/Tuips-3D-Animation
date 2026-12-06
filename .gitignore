@@ -1,0 +1,12 @@
+# Agent & local tooling directories
+.agents/
+.vscode/
+
+# Reference videos & local recordings
+*.mp4
+*.mov
+*.zip
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
